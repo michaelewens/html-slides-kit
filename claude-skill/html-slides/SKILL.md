@@ -7,9 +7,12 @@ description: Build and edit single-file HTML lecture slides (web decks) from the
 
 Build zero-dependency, single-file HTML decks in one fixed style. "One style, no
 choices" is the point: every deck looks like the same course, and the user is
-never stalled with a style picker. Change the look only when the user asks.
+never stalled with a style picker. Change the look only when the user asks;
+alternative color themes are in `$KIT/themes/`.
 
 **Kit location:** `KIT=~/code/html-slides-kit` ← edit this line to where you cloned the kit.
+`$KIT` below means this path: write it out in full, or start each shell command
+with `KIT=~/code/html-slides-kit;`, since the variable is not set in a new shell.
 
 ## Starting a deck: the only setup question
 
@@ -22,12 +25,15 @@ Ask which starting template:
 
 Both contain identical CSS and JavaScript. Copy the template to the deck's folder,
 set its `<title>`, and fill in the title slide and footer (`Your University`,
-`Prof. Your Name`, `Course Name · Term`) with the user's details.
+`Prof. Your Name`, `Course Name &middot; Term`, written with `&middot;` in the
+file) with the user's details. The footer repeats on every slide; replace it in
+every slide pasted from the showcase too, and delete showcase `.hint` chips.
 
 ## Building the deck
 
 **Working loop:** the user dictates changes one at a time. Make the edit,
-reload the deck where the user is viewing it, then report what changed in a
+reload the deck where the user is viewing it (if you cannot drive their
+browser, ask them to reload), then report what changed in a
 line or two. The user reviews the reloaded slide and dictates the next change.
 
 1. **Use only the user's content.** Never invent bullets, examples, numbers,
@@ -36,7 +42,7 @@ line or two. The user reviews the reloaded slide and dictates the next change.
 2. Paste slide markup from the showcase. Read `$KIT/docs/style-guide.md` for the
    class names of every slide type and component.
 3. Titles sit at the top on content slides (`.pad`) and are centered on the
-   title page and section dividers (`.pad.mid`).
+   title page (`.center`) and section dividers (`.pad.mid`).
 4. **No kickers** (`<div class="kick">`) and no unrequested labels, captions, or
    "what this shows" lines. Put on the slide what the user gave you.
 5. **Images:** a slide with a title and one image keeps the image in normal flow
@@ -60,13 +66,14 @@ second color and `.frag` to reveal one per click. See the showcase.
 
 ## Live polls (optional; needs a poll server)
 
-Read `$KIT/docs/live-polls.md` first. Copy `$KIT/polls/poll-slide-partial.html`
-(styles and script once per deck, one markup block per poll with its own
-`data-slot`) and `$KIT/polls/qrcode.min.js` into `<deck>/vendor/`. Ask the user
-for the server URL, session id and each poll's slot. Polls start closed; `r`
-on the slide opens one. Take poll questions and
-options from the user; never write them yourself. Never write a password or
-token into the deck.
+Read `$KIT/docs/live-polls.md` first. From `$KIT/polls/poll-slide-partial.html`,
+put the styles into the deck's `<style>` once, one markup block per poll (with
+its own `data-slot`, and the deck's footer text), and the key prompt plus script
+before `</body>` once. Copy `$KIT/polls/qrcode.min.js` to `vendor/qrcode.min.js`
+in the deck's folder. Ask the user for the server URL, session id and each
+poll's slot. The questions live on the poll server, not in the deck; never
+invent them. Polls start closed; `r` on the slide opens one. Never write a
+password or token into the deck.
 
 ## Presenter view and notes
 
@@ -102,7 +109,7 @@ bash $KIT/scripts/screenshot_slide.sh deck.html N /tmp/slideN.png
 ## PDF handouts
 
 ```bash
-bash $KIT/scripts/export_pdf.sh deck.html [out.pdf] [--reveals bullets|all|none]
+bash $KIT/scripts/export_pdf.sh deck.html [out.pdf] [--reveals bullets|all|none] [--compress printer|ebook|none]
 ```
 
 One slide per page, selectable text, the deck file untouched. Mark live-only

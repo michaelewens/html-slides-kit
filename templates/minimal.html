@@ -28,7 +28,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#33363d;}
 .slide{ background:#ffffff; color:var(--ink); }
 .pad{ position:absolute; left:150px; right:150px; top:96px; bottom:130px;
       display:flex; flex-direction:column; justify-content:flex-start; }
-.pad.mid{ justify-content:center; top:70px; }   /* centered layout for title-page / dividers */
+.pad.mid{ justify-content:center; top:70px; }   /* centered: section dividers, thank-you slide (the title page uses .center) */
 
 /* Footer chrome: thin rule, wordmark left, course/term center, page number right */
 .chrome .rule{ position:absolute; left:64px; right:64px; bottom:78px; height:1px; background:var(--lightgray); }
@@ -221,7 +221,7 @@ body.role-speaker .editbadge{ display:none !important; }
   </style>
 </head>
 <body>
-<div class="editbadge">EDIT MODE &middot; click text to change it &middot; press E to exit</div>
+<div class="editbadge">EDIT MODE &middot; click text to change it &middot; Esc or E to exit</div>
 <div class="deck-viewport"><div class="deck-stage">
 
   <!-- 1. TITLE -->
@@ -278,6 +278,7 @@ function show(n){
   i=(n+slides.length)%slides.length;
   slides.forEach((s,k)=>{ s.classList.toggle('active',k===i); if(k!==i) frags(s).forEach(f=>f.classList.remove('on')); });
   runCounters(slides[i]);
+  if(typeof applyEdit==='function') applyEdit();
 }
 function next(){ const s=slides[i]; const hidden=frags(s).find(f=>!f.classList.contains('on'));
   if(hidden){ hidden.classList.add('on'); return; } if(i<slides.length-1) show(i+1); }
@@ -295,6 +296,7 @@ addEventListener('click',e=>{
 addEventListener('keydown',e=>{
   const ae=document.activeElement;
   if(ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)) return;   // typing in a form field
+  if(e.key==='Escape' && document.body.classList.contains('editing')){ e.preventDefault(); if(ae) ae.blur(); toggleEdit(); return; }
   if((e.key==='e'||e.key==='E') && !(ae && ae.isContentEditable)){ toggleEdit(); return; }
   if(ae && ae.isContentEditable) return;
   if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
@@ -322,11 +324,13 @@ function pv(){ const r=+rate.value/100;
 if(rate){ rate.addEventListener('input',pv); pv(); }
 
 // inline edit (E): make the current slide's text editable (changes live only in the open page)
-function editTargets(){ return [...slides[i].querySelectorAll('.ftitle, ul.b li, .bn li, .tabpanel, .metric .lab, .card p, .qa .q, .d-title, .t-title, .t-sub, .so-title, .so-sub, .so-oth, .so-cur, .bubble p, .bodyplain')]; }
-function toggleEdit(){
-  const on=document.body.classList.toggle('editing');
-  editTargets().forEach(el=>{ el.contentEditable=on; });
+const EDITABLE='.ftitle, ul.b li, .bn li, .tabpanel, .tab, .metric .lab, .card h3, .card p, .qa .q, .qa .a, .tg .head, .tg .body p, .barlab, .note, .d-part, .d-title, .t-title, .t-sub, .t-meta, .so-title, .so-sub, .so-oth, .so-cur, .bubble p, .bodyplain, .pad > p';
+function editTargets(){ return [...slides[i].querySelectorAll(EDITABLE)]; }
+function applyEdit(){   // only the slide on screen is editable; called on toggle and on slide change
+  document.querySelectorAll('[contenteditable="true"]').forEach(el=>{ el.contentEditable=false; });
+  if(document.body.classList.contains('editing')) editTargets().forEach(el=>{ el.contentEditable=true; });
 }
+function toggleEdit(){ document.body.classList.toggle('editing'); applyEdit(); }
 
 // Edits made with E live only in the open page. Copy the changes back into the
 // .html file (or have your AI assistant read the live page and merge them).
@@ -356,6 +360,7 @@ addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1))
     CH.onmessage = function(e){
       const m = e.data||{};
       if(m.t==='ping'){ if(ROLE!=='embed') CH.postMessage({t:'go', i:i}); return; }
+      if(m.t==='step'){ if(ROLE==='stage'){ if(m.d>0) next(); else prev(); } return; }
       if(m.t!=='go') return;
       let target = m.i;
       if(ROLE==='embed' && WHICH==='next') target = Math.min(m.i+1, slides.length-1);
@@ -364,6 +369,12 @@ addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1))
     CH.postMessage({t:'ping'});                // snap to a presentation already running
   }
   if(ROLE==='embed'){ document.documentElement.style.pointerEvents='none'; return; }
+  // In the speaker window, a step goes to the audience window, which reveals or
+  // advances and then broadcasts the slide it lands on.
+  if(ROLE==='speaker' && CH){
+    next = function(){ CH.postMessage({t:'step', d:1}); };
+    prev = function(){ CH.postMessage({t:'step', d:-1}); };
+  }
 
   function openSpeaker(){
     const u = new URL(location.href);

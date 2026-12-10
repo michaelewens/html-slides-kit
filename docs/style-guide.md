@@ -36,7 +36,8 @@ list size fails the check until you declare it.
   and never reflows, so a slide looks the same on a laptop and a projector.
 - **`.pad`** is the content box, anchored at the top: the frame title sits at the
   top and the body flows beneath it.
-- **`.pad.mid`** centers its content. Use it for the title page and section dividers.
+- **`.pad.mid`** centers its content. Use it for section dividers and the
+  thank-you slide; the title page uses `.center`.
 - **Footer** (`class="chrome"` on the `<section>`): thin rule, wordmark on the left
   (`.wm`), course and term in the center (`.ctr`), page number on the right (`.pg`).
   Page numbers are filled in by JavaScript, so adding or removing slides never
@@ -126,11 +127,15 @@ inside it does not move to the next slide.
 | → · Space · Page Down · click | next reveal, then next slide |
 | ← · Page Up | back |
 | `S` | open the presenter view |
-| `E` | toggle edit mode: click any text on the slide and type |
+| `E` | toggle edit mode: click text on the slide and type (titles, bullets, cards, answers, labels, notes); `Esc` leaves it |
 | `#N` in the URL | jump to slide N |
 
-Keys typed into a text box (such as the poll password) are never treated as
+Keys typed into a text box (such as the poll key prompt) are never treated as
 shortcuts.
+
+**Showcase hint chips.** Some showcase slides carry a small grey
+`<div class="hint">` saying how to use the slide ("click a row"). They are
+notes for you; delete them from slides you copy.
 
 **Edits made with `E` live only in the open page.** Reloading discards them.
 Copy the changes into the `.html` file, or have your AI assistant read the live

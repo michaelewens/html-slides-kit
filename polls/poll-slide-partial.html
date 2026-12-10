@@ -95,7 +95,7 @@
 .dot.shut{background:var(--red);}
 @keyframes poll-pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-.keys{position:absolute;right:64px;bottom:92px;font-size:19px;color:#999;}
+.keys{position:absolute;right:64px;bottom:112px;font-size:19px;color:#999;}
 .keys b{color:var(--gray);font-weight:600;}
 kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;padding:1px 7px;font-size:18px;}
 
@@ -111,6 +111,8 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
 .veil-card input:focus{outline:none;border-color:var(--accent);}
 .veil-card button{font-size:28px;padding:15px 40px;margin-left:14px;border:0;border-radius:8px;
              background:var(--accent);color:#fff;font-weight:600;cursor:pointer;}
+.veil-card button.secondary{background:#eee;color:var(--ink);}
+.poll-msg{color:var(--red);font-size:24px;}
 .err{color:var(--red);font-size:24px;margin-top:20px;min-height:30px;}
 .fallback{font-size:22px;color:var(--headergray);margin-top:28px;line-height:1.5;}
 .fallback a{color:var(--accent);}
@@ -133,6 +135,7 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
               <span data-el="wallCount"></span>
               <span data-el="pageInfo"></span>
               <span data-el="elapsed">open 0:00</span>
+              <span class="poll-msg" data-el="msg"></span>
             </div>
           </div>
           <div class="poll-side">
@@ -149,20 +152,16 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
       </div>
     </section>
 
-<!-- Unlock veil. One per deck is enough. -->
-<div class="veil no-advance no-print" id="veil">
+<!-- Key prompt. One per deck. Hidden unless the poll server refuses an action
+     with 401 (it wants a key); most servers never trigger it. -->
+<div class="veil no-advance no-print" id="veil" hidden>
       <div class="veil-card">
-        <h2 id="veilTitle">Unlock poll control</h2>
-        <p id="veilMsg">This deck drives the live poll. Enter the poll server password once —
-          this browser remembers it, and it is never stored in the deck file.</p>
+        <h2 id="veilTitle">This poll server needs a key</h2>
+        <p id="veilMsg">Enter it once. This browser remembers it; it is never stored in the deck file.</p>
         <div>
-          <input type="password" id="pw" autocomplete="current-password" placeholder="password">
-          <button id="go">Unlock</button>
-        </div>
-        <div class="err" id="err"></div>
-        <div class="fallback">
-          If this will not connect, run the poll from the admin page instead:<br>
-          <a id="adminlink" target="_blank" rel="noopener">admin page</a>
+          <input type="password" id="pw" autocomplete="current-password" placeholder="key">
+          <button id="go">Save</button>
+          <button id="cancel" class="secondary">Cancel</button>
         </div>
       </div>
     </div>
@@ -210,31 +209,30 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
     return res.status === 204 ? null : res.json();
   }
 
-  // ── unlock veil (one per deck, shared by every poll slide) ─────────────────
-  function showVeil(title, msg) {
-    byId("veilTitle").textContent = title;
-    byId("veilMsg").textContent = msg;
+  // ── key prompt (one per deck, shared by every poll slide) ──────────────────
+  // No key is assumed. The prompt appears only when the server answers an
+  // action with 401, and then retries that action with the key.
+  let retry = null;
+  function askForKey(again, refused) {
+    retry = again;
+    byId("veilMsg").textContent = refused
+      ? "The server refused that key. Enter it again, or Cancel."
+      : "Enter it once. This browser remembers it; it is never stored in the deck file.";
     byId("veil").hidden = false;
+    byId("pw").focus();
   }
-  byId("adminlink").href = `${API}/admin?session=${SESSION}`;
-
-  byId("go").onclick = async () => {
-    const pw = byId("pw").value;
-    byId("err").textContent = "";
-    setKey(pw);
-    try {
-      const auth = await api("GET", "/api/auth/check");
-      if (!auth || !auth.authenticated) throw Object.assign(new Error("rejected"), { status: 401 });
-      byId("veil").hidden = true;
-      byId("pw").value = "";
-    } catch (e) {
-      clearKey();
-      byId("err").textContent = e.status === 401
-        ? "Wrong password."
-        : "Could not reach the poll server: " + e.message;
-    }
+  function closeVeil() { byId("veil").hidden = true; byId("pw").value = ""; retry = null; }
+  byId("go").onclick = () => {
+    setKey(byId("pw").value);
+    const again = retry;
+    closeVeil();
+    if (again) again();
   };
-  byId("pw").addEventListener("keydown", e => { if (e.key === "Enter") byId("go").click(); });
+  byId("cancel").onclick = closeVeil;
+  byId("pw").addEventListener("keydown", e => {
+    if (e.key === "Enter") byId("go").click();
+    if (e.key === "Escape") closeVeil();
+  });
 
   // ── one poll slide ─────────────────────────────────────────────────────────
   // Everything below is per slide: its own state, its own elements (found by
@@ -490,7 +488,7 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
     // ── live updates ─────────────────────────────────────────────────────────
     // WebSockets are exempt from CORS, so this needs no special server grant.
     function connect() {
-      const ws = new WebSocket(API.replace(/^https/, "wss") + "/ws");
+      const ws = new WebSocket(API.replace(/^http/, "ws") + "/ws");   // http->ws, https->wss
       ws.onopen = () => ws.send(JSON.stringify(
         { type: "join", role: "projector", sessionId: SESS }));
       ws.onmessage = ev => {
@@ -532,9 +530,19 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
         if (action === "close")  { poll.status = "closed"; }
         renderResults(); renderStatus();
       } catch (e) {
-        showVeil("Lost poll control", e.message);
+        if (e.status === 401) {
+          const hadKey = !!getKey();
+          clearKey();
+          askForKey(() => act(action), hadKey);
+        } else {
+          showMsg(e.status === 403
+            ? "Server refused (403): check that it allows this page's origin"
+            : "Poll server error: " + e.message);
+        }
       }
     }
+
+    function showMsg(text) { $("msg").textContent = text; }
 
     addEventListener("keydown", e => {
       if (!poll || !byId("veil").hidden) return;
@@ -557,7 +565,7 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
     async function boot() {
       renderQR();
 
-      // Reads are public, so the slide can draw itself before anyone logs in.
+      // Reading the poll needs no key, so the slide draws itself right away.
       try {
         const [session, polls] = await Promise.all([
           api("GET", `/api/sessions/${SESS}`),
@@ -566,29 +574,21 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
         classSize = session.classSize || 18;
         polls.sort((a, b) => a.position - b.position);
         poll = polls[SLOT - 1];
-        if (!poll) return showVeil("No poll here", `Session ${SESS} has no poll in slot ${SLOT}.`);
+        if (!poll) {
+          $("question").textContent = `No poll in slot ${SLOT} of session ${SESS}`;
+          return;
+        }
         revealed = !!poll.revealedAt;
         activatedAt = poll.activatedAt ? Date.parse(poll.activatedAt) : null;
         renderQuestion(); renderResults(); renderStatus(); renderElapsed();
         connect();
       } catch (e) {
-        return showVeil("Cannot reach the poll server", e.message);
+        // Never block the deck: say so on this slide and let the talk go on.
+        $("question").textContent = "Cannot reach the poll server";
+        showMsg(e.message);
       }
-
-      // Writes need the key. Ask only if this browser does not already hold one.
-      try {
-        const auth = await api("GET", "/api/auth/check");
-        if (auth && auth.authenticated) {
-          byId("veil").hidden = true;
-          // Polls start closed: walking through the deck before class must not
-          // open them. Press r on the slide (or use the server's admin page).
-          return;
-        }
-      } catch { /* fall through to the prompt */ }
-      // A key that no longer works is worse than none: it would fail silently on
-      // every action rather than asking again.
-      if (getKey()) clearKey();
-      byId("veil").hidden = false;
+      // Polls start closed: walking through the deck before class must not
+      // open them. Press r on the slide when you want answers.
     }
 
     boot();

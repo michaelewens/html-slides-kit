@@ -19,7 +19,7 @@ already use. Everything else in the kit works without a server.
 1. Copy `polls/poll-slide-partial.html`. It has three marked blocks:
    - **Styles** go inside the deck's `<style>`, once per deck.
    - **Markup** is one `<section class="slide chrome poll-slide" data-slot="1">`, once per poll.
-   - **Script** and the unlock veil go before `</body>`, once per deck.
+   - **Key prompt and script** go before `</body>`, once per deck.
 2. Copy `polls/qrcode.min.js` to `<deck folder>/vendor/qrcode.min.js`. Serve it
    locally rather than from a CDN: a classroom network that blocks outside
    scripts would otherwise take the QR code down.
@@ -38,9 +38,12 @@ Several polls in one deck means several copies of the markup block
 slide are found by `data-el`, not `id`, so the copies never collide, and the
 poll keys act only on the slide that is on screen.
 
-Never put a password or token in the deck file. The slide asks for the server
-password once and keeps it in the browser's `localStorage`, which only pages from
-the deck's own origin can read.
+The slide assumes the poll server needs no password, and never blocks the deck
+with a login screen. If your server does protect its actions, it answers them
+with `401`; the slide then asks for a key (with a Cancel button), retries the
+action with `Authorization: Bearer <key>`, and keeps the key in the browser's
+`localStorage`, which only pages from the deck's own origin can read. Never put
+a password or token in the deck file.
 
 ## In class
 
@@ -69,15 +72,13 @@ wall pages instead (`n` / `p`), with the range and page number in the status lin
 
 ## Requirements on the server side
 
-- **CORS:** the server must allow the origin the deck is served from, and the
-  `Authorization` header. A deck opened from `file://` has no usable origin:
+- **CORS:** the server must allow the origin the deck is served from (and the
+  `Authorization` header, if it uses keys). A deck opened from `file://` has no usable origin:
   serve it over HTTP, for example `python3 -m http.server 8000` in the deck's
   folder.
-- **Header auth, not cookies.** The deck and the API are on different sites, so
-  a login cookie would be third-party, and some browsers drop it. The symptom
-  is a login that returns success followed by calls that are still
-  unauthenticated, which looks like a wrong password. The slide sends
-  `Authorization: Bearer <password>` instead.
+- **If it uses keys: header auth, not cookies.** The deck and the API are on
+  different sites, so a login cookie would be third-party, and some browsers
+  drop it. The slide sends `Authorization: Bearer <key>` instead.
 
 ## API the slide expects
 
@@ -85,7 +86,6 @@ wall pages instead (`n` / `p`), with the range and page number in the status lin
 |---|---|
 | `GET /api/sessions/:id` | `{ classSize }` |
 | `GET /api/polls?sessionId=:id` | array of polls: `{ id, position, question, type, options, status, activatedAt, revealedAt }`. `type` is `"free_text"` for free text; `options` is an array or a JSON string of one; `status` is `"active"` when open. |
-| `GET /api/auth/check` | `{ authenticated: true \| false }` |
 | `POST /api/polls/:id/activate` | opens the poll; returns the poll object |
 | `POST /api/polls/:id/reveal` | returns `{ results }`, an object mapping each answer to its count |
 | `POST /api/polls/:id/hide` | hides results |
@@ -93,19 +93,19 @@ wall pages instead (`n` / `p`), with the range and page number in the status lin
 | WebSocket `/ws` | the slide sends `{ type: "join", role: "projector", sessionId }` and listens for `poll_activated` (`{ poll }`), `response_count` (`{ pollId, count }`), `results_revealed` (`{ pollId, results }`), `results_hidden` and `poll_closed` (`{ pollId }`) |
 | `GET /?s=:session` | the student answer page (the QR code points here) |
 
-Reads are public, so the question appears before anyone logs in. Writes need
-the bearer header.
+Reads need no key, so the question appears as soon as the deck loads. Writes
+may require the bearer header; a `401` makes the slide ask for the key.
 
 ## When something goes wrong
 
 | Symptom | Likely cause |
 |---|---|
-| "Wrong password" but it is right | The deck's origin is not allowed by the server's CORS settings. |
-| "Cannot reach the poll server" | Wrong `API` address, server down, or the server blocks the deck's origin. |
-| Login works, next call unauthenticated | Cookie auth instead of the bearer header. |
+| "Cannot reach the poll server" on the slide | Wrong `API` address, server down, or the server blocks the deck's origin. The rest of the deck still works. |
+| "Server refused (403)" in the status line | The server allows reads but not writes from the deck's origin: fix its CORS settings. |
+| Key prompt keeps coming back | The server rejects the key; Cancel and check it on the server. |
 | Slide stuck on "Loading the poll…" | The script stopped early: check the browser console. |
 | Slide blank or no QR code | `vendor/qrcode.min.js` missing, or `SESSION`/`SLOT` point at nothing. |
 | Answers arrive but nothing moves | Bars stay hidden until reveal; watch the counter. |
 
-Whenever the slide cannot connect, it shows a link to the server's admin page
-(`/admin?session=:id`) so the poll can be run from there.
+If the slide cannot connect during class, run the poll from your server's own
+admin page instead; the rest of the deck keeps working.

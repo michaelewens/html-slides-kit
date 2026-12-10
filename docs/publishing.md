@@ -40,7 +40,7 @@ address, and optional custom domains.
 
    ```
    site/
-     index.html                      optional landing page
+     index.html                      landing page (without it the site's root address shows an error)
      _redirects                      optional short links (see below)
      fall-2026/
        corporate-finance/
@@ -50,12 +50,23 @@ address, and optional custom domains.
            vendor/qrcode.min.js      only if the deck has poll slides
    ```
 
-   Copy a deck in with everything its relative paths point to. Before copying,
-   list the deck's `src=` and `href=` targets that are relative paths (skip
-   any starting with `http://`, `https://`, `data:` or `#`, such as the Google
-   Fonts link) and check that each one exists in the new location.
+   Keep `site/` outside any git repository (for example `~/slides-site/`), and
+   record its location and the project name where future sessions will find
+   them (the project's notes or CLAUDE.md). `wrangler pages project list` shows
+   existing projects.
 
-4. **Create the Pages project** (name: lowercase letters, numbers, hyphens):
+   Copy a deck in with everything its relative paths point to. Before copying,
+   list the deck's `src=`, `href=` and CSS `url(...)` targets that are relative paths (skip
+   any starting with `http://`, `https://`, `data:` or `#`, such as the Google
+   Fonts link) and check that each one exists in the new location. A path
+   that climbs out of the deck's folder (`../`) must be rewritten: copy the
+   file into the deck's folder and point the path there.
+
+4. **Create the Pages project.** Ask the user for a name (lowercase letters,
+   numbers, hyphens). Names are unique across all of Cloudflare, so a common
+   one like `my-slides` may be taken; the command says so, and you pick another.
+   If the user has more than one Cloudflare account, set
+   `CLOUDFLARE_ACCOUNT_ID` to the right one first.
 
    ```bash
    wrangler pages project create my-slides --production-branch main
@@ -104,8 +115,13 @@ Add the origin on the server before class, not after the first failure.
 
 ## Checklist after a deploy
 
-1. Open the deck URL; the title slide shows and arrow keys move through it.
+1. Open the deck URL in a private window (no saved keys); the title slide shows
+   and arrow keys move through it.
 2. Jump to a slide with images (`…/lecture-01/#5`); the images load.
-3. Press `S`; the presenter view opens and follows the main window.
+3. Press `S`; the presenter view opens and follows the main window. If you
+   cannot open a browser yourself, ask the user to check this one.
 4. If the deck has polls: the question and QR code appear on the poll slide.
+   If it says "Cannot reach the poll server", the server is down or does not
+   allow the site's origin (above); the rest of the deck still works, so the
+   lecture can go on and the poll can run from the server's own page.
 5. Tell the user the URL and any short link.

@@ -12,14 +12,21 @@ on the right, with the current section marked. Use it as a library:
     h = insert_before(h, ftitle_is("First data slide title"), "Data", sections)
     open("deck.html", "w").write(h)
 
-Set FOOT_WORDMARK / FOOT_CENTER below to match your deck's footer."""
+Set the footer to match your deck before building slides:
+
+    import add_section_slides as ass
+    ass.FOOT_WORDMARK = "My University"
+    ass.FOOT_CENTER = "My Course · Fall 2026"
+
+This file is a library, not a command: running it directly only prints this help."""
 import re, sys
 
 FOOT_WORDMARK = "Your University"
 FOOT_CENTER = "Course Name · Term"
-FOOT=('    <div class="rule"></div><div class="wm">' + FOOT_WORDMARK + '</div>\n'
-      '    <div class="ctr">' + FOOT_CENTER + '</div><div class="pg"></div>\n'
-      '  </section>')
+def _foot():   # built at call time, so changes to FOOT_WORDMARK / FOOT_CENTER apply
+    return ('    <div class="rule"></div><div class="wm">' + FOOT_WORDMARK + '</div>\n'
+            '    <div class="ctr">' + FOOT_CENTER + '</div><div class="pg"></div>\n'
+            '  </section>')
 
 SO_CSS_TMPL='''    .so-wrap{{ display:flex; align-items:center; height:100%; }}
     .so-left{{ flex:0 0 60%; text-align:center; padding:0 56px; }}
@@ -41,7 +48,7 @@ def so_slide(cur, sections):
             '        <div class="so-left">\n'
             f'          <div class="so-title">{cur}</div>\n          <div class="so-sub"></div>\n'
             '        </div>\n        <div class="so-rule"></div>\n        <div class="so-list">\n'
-            f'{items}\n        </div>\n      </div>\n    </div>\n' + FOOT)
+            f'{items}\n        </div>\n      </div>\n    </div>\n' + _foot())
 
 def add_so_css(h):
     if re.search(r'\.so-wrap\s*\{', h):  # already has it
@@ -71,3 +78,7 @@ def ftitle_is(t):
     return f
 def kick_is(t):
     return lambda s: f'<div class="kick">{t}</div>' in s
+
+
+if __name__ == "__main__":
+    print(__doc__)

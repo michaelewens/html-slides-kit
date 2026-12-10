@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Flatten a slide's absolutely-positioned screenshot collage into ONE
 image, fit it into the available content box, and place it in normal flow below
-the title (or inside a .split .media column). Kills the "image overlaps title"
+the title. (To put it in a .split .media column instead, move the new <img>
+there by hand afterwards.) The deck file is edited in place. Kills the "image overlaps title"
 and "images overflow the slide" bugs that absolute positioning creates.
 
 Why: a slide with several absolutely positioned screenshots is fragile

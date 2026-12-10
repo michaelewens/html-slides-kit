@@ -36,7 +36,7 @@ set -- "${POS[@]}"
 case "$REVEALS" in bullets|all|none) ;; *) echo "bad --reveals: $REVEALS (bullets|all|none)" >&2; exit 1;; esac
 case "$COMPRESS" in printer|ebook|none) ;; *) echo "bad --compress: $COMPRESS (printer|ebook|none)" >&2; exit 1;; esac
 
-DECK="${1:?usage: export_pdf.sh <deck.html> [out.pdf] [--reveals bullets|all|none]}"
+DECK="${1:?usage: export_pdf.sh <deck.html> [out.pdf] [--reveals bullets|all|none] [--compress printer|ebook|none]}"
 DECK="$(cd "$(dirname "$DECK")" && pwd)/$(basename "$DECK")"
 [[ -f "$DECK" ]] || { echo "not found: $DECK" >&2; exit 1; }
 OUT="${2:-${DECK%.html}.pdf}"

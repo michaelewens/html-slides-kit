@@ -58,23 +58,27 @@ open ~/my-course/lecture1.html     # macOS; on Linux: xdg-open; or double-click 
 Then edit the HTML in any text editor:
 
 1. Replace `Presentation Title`, `Subtitle goes here`, `Prof. Your Name`,
-   `Your University` and `Course Name · Term`.
+   `Your University` and `Course Name &middot; Term` (the templates write the
+   dot as `&middot;`, so search for that). The footer is written out on every
+   slide, so slides pasted from the showcase need it replaced too.
 2. Each slide is one `<section class="slide …">…</section>`. Copy the slide
    types you want from `templates/showcase.html` (open it in a browser to see
-   them all) and paste them between the existing slides.
+   them all) and paste them between the existing slides. The small grey
+   `<div class="hint">` chips on some showcase slides are notes for you;
+   delete them. Sliders and tabs also need their ids changed when copied:
+   see [Interactive components](docs/style-guide.md#interactive-components).
 3. Images go in a folder beside the deck (for example `images/`) and are
    referenced with a relative path.
 4. Speaker notes go in `<div class="notes">…</div>` inside a slide.
 
-Arrow keys or a click move forward; `S` opens the presenter view. To make a
-PDF handout:
+Arrow keys or a click move forward. To make a PDF handout:
 
 ```bash
 bash scripts/export_pdf.sh ~/my-course/lecture1.html
 ```
 
-To present from two screens, serve the folder over HTTP so the windows stay in
-sync:
+To present with the presenter view (`S`), serve the folder over HTTP; opened
+straight from disk, the two windows may not stay in sync:
 
 ```bash
 cd ~/my-course && python3 -m http.server 8000
@@ -172,8 +176,12 @@ claude-skill/  the Claude Code skill
 - Any modern browser to view and present.
 - For the scripts: Python 3, and Google Chrome or Chromium (PDF export,
   screenshots, overflow check).
-- ImageMagick, for `check_overflow.sh`.
+- ImageMagick 7 (the `magick` command), for `check_overflow.sh`.
+- The scripts are bash and run on macOS and Linux. If Chrome is somewhere
+  unusual, set `CHROME=/path/to/chrome` before running them.
 - Optional: Ghostscript (smaller PDFs), Pillow (`stitch_collage.py`).
+- To publish online: Node.js and Cloudflare's `wrangler` (see
+  [docs/publishing.md](docs/publishing.md)).
 
 ## License
 
