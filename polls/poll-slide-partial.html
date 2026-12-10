@@ -280,7 +280,7 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
           <div class="bar-track"><div class="bar-fill"></div></div>
         </div>`).join("");
       // Set label text as text, never as HTML: an option is content, not markup.
-      document.querySelectorAll(".opt").forEach((el, i) => {
+      root.querySelectorAll(".opt").forEach((el, i) => {
         el.querySelector(".opt-label").textContent = opts[i];
       });
     }
@@ -435,7 +435,7 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
       }
       const opts = parseOptions(poll.options);
       const total = Object.values(results).reduce((a, b) => a + b, 0) || 1;
-      document.querySelectorAll(".opt").forEach((el, i) => {
+      root.querySelectorAll(".opt").forEach((el, i) => {
         const n = results[opts[i]] || 0;
         el.querySelector(".opt-count").textContent = n;
         el.querySelector(".opt-pct").textContent = Math.round((100 * n) / total) + "%";
