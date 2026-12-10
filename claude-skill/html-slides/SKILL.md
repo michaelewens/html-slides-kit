@@ -104,3 +104,9 @@ bash $KIT/scripts/export_pdf.sh deck.html [out.pdf] [--reveals bullets|all|none]
 
 One slide per page, selectable text, the deck file untouched. Mark live-only
 elements `class="no-print"`.
+
+## Publishing online
+
+When the user wants a deck at a public URL, follow `$KIT/docs/publishing.md`
+(Cloudflare Pages). Confirm with the user before every deploy; a published deck
+is public to anyone with the link.

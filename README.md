@@ -13,6 +13,8 @@ from Google Fonts; offline, the deck falls back to the system sans-serif.
   sliders, count-up numbers, hover definitions, speech bubbles.
 - **Presenter view** (`S`): current slide, next slide, speaker notes, clock and timer.
 - **PDF handouts** with selectable text, one slide per page.
+- **Publish online** with one command on Cloudflare Pages; the guide is written
+  so an AI agent can follow it. See [docs/publishing.md](docs/publishing.md).
 - **Edit in the browser** (`E`): click any text on a slide and change it.
 - **Live content from web services** (optional). Because a deck is a web page, a
   slide can pull in live data. The included example is a poll slide: students
@@ -129,7 +131,7 @@ deck stays clean after many rounds of edits:
 templates/   minimal.html and showcase.html, the starting points
 themes/      color themes (neutral is the default; navy is the alternative)
 examples/    speech-bubbles.html
-docs/        style guide, presenting and PDF export, results slides, live polls
+docs/        style guide, presenting and PDF export, publishing online, results slides, live polls
 scripts/     PDF export, style and overflow checks, section slides, image stitching
 polls/       optional live-poll slide and its QR code library
 claude-skill/  the Claude Code skill
