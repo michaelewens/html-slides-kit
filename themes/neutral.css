@@ -1,0 +1,8 @@
+/* Neutral theme (the default in templates/). Paste this :root block over the
+   one in your deck's <style> to switch themes. */
+:root{
+  --accent:#1f5f74; --accent-2:#3f8299;
+  --red:#b03a2e; --green:#2e8b57;
+  --gray:#555555; --lightgray:#dddddd; --headergray:#888888;
+  --ink:#1a1a1a;
+}

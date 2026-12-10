@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capabilities Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+/* === FIXED 16:9 STAGE === */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#33363d;}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:#33363d;}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .35s ease;}
+.slide.active{visibility:visible;opacity:1;}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.15s!important;}}
+
+/* === THEME: colors + type === */
+:root{
+  /* THEME: neutral (default). To change the look, replace this block with one
+     from themes/ (e.g. themes/navy.css). Every color in the deck reads these. */
+  --accent:#1f5f74; --accent-2:#3f8299;
+  --red:#b03a2e; --green:#2e8b57;
+  --gray:#555555; --lightgray:#dddddd; --headergray:#888888;
+  --ink:#1a1a1a;
+}
+*{font-family:'Source Sans 3',sans-serif;}
+.slide{ background:#ffffff; color:var(--ink); }
+.pad{ position:absolute; left:150px; right:150px; top:96px; bottom:130px;
+      display:flex; flex-direction:column; justify-content:flex-start; }
+.pad.mid{ justify-content:center; top:70px; }   /* centered layout for title-page / dividers */
+
+/* Footer chrome: thin rule, wordmark left, course/term center, page number right */
+.chrome .rule{ position:absolute; left:64px; right:64px; bottom:78px; height:1px; background:var(--lightgray); }
+.chrome .wm{ position:absolute; left:64px; bottom:42px; font-size:24px; font-weight:700; color:var(--accent); letter-spacing:.01em; }
+.chrome .ctr{ position:absolute; left:0; right:0; bottom:46px; text-align:center; font-size:20px; color:var(--headergray); }
+.chrome .pg{ position:absolute; right:64px; bottom:38px; background:#f5f5f5; border-radius:6px; padding:5px 13px; font-size:20px; color:#444; }
+
+/* Frame title: large, bold, top-left */
+.ftitle{ font-size:76px; font-weight:700; color:var(--ink); margin:0 0 40px; letter-spacing:-.01em; }
+/* Kickers (small uppercase labels above a title) are disabled on purpose: they eat
+   vertical space on every slide. This rule keeps any stray one invisible. */
+.kick{ display:none; }
+
+/* Title slide (centered) */
+.center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.t-title{ font-size:150px; font-weight:900; color:var(--accent); letter-spacing:-.02em; line-height:1; }
+.t-sub{ font-size:48px; color:var(--gray); margin-top:26px; }
+.t-meta{ margin-top:60px; font-size:30px; color:var(--ink); }
+.t-meta span{ display:block; color:var(--gray); font-size:26px; margin-top:8px; }
+
+/* Section divider */
+.d-wrap{ text-align:center; }
+.d-part{ font-size:34px; font-weight:700; letter-spacing:.35em; text-transform:uppercase; color:var(--gray); }
+.d-title{ font-size:104px; font-weight:900; color:var(--accent); margin-top:24px; line-height:1.04; }
+
+/* Bullets (small accent-colored squares) */
+ul.b{ list-style:none; margin:0; padding:0; }
+ul.b li{ font-size:46px; line-height:1.34; margin:0 0 30px; padding-left:50px; position:relative; max-width:1480px; }
+ul.b li::before{ content:""; position:absolute; left:0; top:.43em; width:.43em; height:.43em; background:var(--accent); }
+ul.b li small{ display:block; font-size:34px; color:var(--gray); margin-top:4px; }
+
+/* Fragments (click-to-reveal builds) */
+.frag{ opacity:0; transform:translateY(14px); transition:opacity .4s ease, transform .4s ease; }
+.frag.on{ opacity:1; transform:none; }
+
+/* Hint chip */
+.hint{ position:absolute; right:64px; top:40px; font-size:20px; color:#fff; background:var(--accent);
+       padding:8px 16px; border-radius:20px; opacity:.9; }
+
+/* Animated bar chart */
+.chart{ display:flex; align-items:flex-end; gap:46px; height:560px; margin-top:30px; padding-left:6px; }
+.bar{ width:150px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+.barfill{ width:100%; background:linear-gradient(var(--accent),var(--accent-2)); height:0; border-radius:6px 6px 0 0; transition:height 1.1s cubic-bezier(.2,.7,.2,1); }
+.slide.active .barfill{ height:var(--h); }
+.barlab{ margin-top:16px; font-size:30px; font-weight:600; color:var(--ink); }
+.barval{ font-size:26px; color:var(--gray); margin-bottom:10px; }
+.note{ font-size:24px; color:var(--headergray); margin-top:18px; }
+
+/* Reveal-the-answer */
+.qa{ margin-top:20px; }
+.q{ font-size:54px; font-weight:700; color:var(--ink); }
+.a{ font-size:44px; color:var(--accent); margin-top:34px; border-left:6px solid var(--accent); padding-left:30px; }
+
+/* Two-column cards */
+.cols{ display:grid; grid-template-columns:1fr 1fr; gap:54px; margin-top:36px; }
+.card{ background:#f5f5f5; border-radius:10px; padding:42px 46px; }
+.card h3{ font-size:28px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 24px; }
+.card.warn h3{ color:var(--red); }
+.card p{ font-size:40px; line-height:1.36; margin:0 0 18px; }
+
+/* Split: text column + stacked media (screenshots), all in flow.
+   Use for "bullets + supporting screenshots" slides INSTEAD of absolute imgs.
+   Markup: .pad > .split > (.txt > ul.b) + (.media > img...). Add .media-left to
+   put images on the left. Cap a tall/portrait image with inline max-height so
+   the stack fits. For many small images, stitch them to one (scripts/stitch_collage.py). */
+.split{ display:grid; grid-template-columns:1.08fr .92fr; gap:54px; margin-top:6px; align-items:start; }
+.split.media-left{ grid-template-columns:.92fr 1.08fr; }
+.split.media-left .media{ order:-1; }
+.split .media{ display:flex; flex-direction:column; gap:22px; align-items:center; }
+.split .media img{ display:block; max-width:100%; height:auto; border:1px solid var(--lightgray); border-radius:6px; }
+.split ul.b li{ font-size:38px; line-height:1.3; margin:0 0 18px; }
+
+/* Top-right corner image (QR / logo / small figure): text WRAPS around it
+   instead of the whole text block being narrowed. Put the <img> as the FIRST
+   child of the body container (.bodyflow or the content block) and set its
+   width inline. The negative top margin lifts it into the corner beside the
+   title; tune to the title height (1-line title ~ -150px, 2-line ~ -70px). */
+.corner-tr{ float:right; margin:-150px 0 22px 48px; }
+
+/* Looping motion demo (gif/video stand-in) */
+.flow{ display:flex; align-items:center; gap:0; margin-top:50px; }
+.node{ width:150px; height:150px; border-radius:50%; background:var(--accent); color:#fff;
+       display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:700; flex:0 0 auto;
+       animation:pulse 2.4s ease-in-out infinite; }
+.node.n2{ animation-delay:.6s; background:var(--accent-2); opacity:.9; } .node.n3{ animation-delay:1.2s; background:var(--accent-2); }
+.link{ flex:1; height:6px; background:var(--lightgray); position:relative; overflow:hidden; }
+.link::after{ content:""; position:absolute; left:-40%; top:0; width:40%; height:100%; background:var(--accent);
+       animation:slidethru 2.4s linear infinite; }
+.link.l2::after{ animation-delay:.6s; }
+@keyframes pulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
+@keyframes slidethru{ from{left:-40%;} to{left:100%;} }
+
+/* === In-slide show/hide toggles === */
+.togglerow{ display:flex; flex-direction:column; gap:20px; margin-top:30px; max-width:1520px; }
+.tg{ border:2px solid var(--lightgray); border-radius:10px; overflow:hidden; }
+.tg .head{ display:flex; justify-content:space-between; align-items:center; padding:24px 32px; cursor:pointer; font-size:38px; font-weight:600; }
+.tg .head .sign{ color:var(--accent); font-weight:700; font-size:46px; line-height:1; }
+.tg .body{ max-height:0; overflow:hidden; transition:max-height .4s ease; background:#f5f7fc; }
+.tg .body p{ margin:0; padding:0 32px; font-size:32px; color:var(--gray); line-height:1.4; }
+.tg.open .body{ max-height:260px; } .tg.open .body p{ padding:22px 32px; }
+
+/* === Tabs within a slide === */
+.tabs{ display:flex; gap:12px; margin-top:34px; }
+.tab{ padding:18px 38px; border-radius:10px 10px 0 0; background:#eef1f8; color:var(--gray); font-size:34px; font-weight:600; cursor:pointer; }
+.tab.on{ background:var(--accent); color:#fff; }
+.tabpanel{ display:none; border:2px solid var(--accent); border-radius:0 12px 12px 12px; padding:46px 50px; font-size:44px; line-height:1.4; max-width:1500px; }
+.tabpanel.on{ display:block; }
+
+/* === Live slider widget === */
+.widget{ margin-top:40px; max-width:1500px; }
+.widget .row{ display:flex; align-items:center; gap:28px; font-size:40px; }
+.widget input[type=range]{ width:660px; accent-color:var(--accent); height:12px; }
+.widget .out{ margin-top:36px; font-size:108px; font-weight:900; color:var(--accent); line-height:1; }
+.widget .cap{ font-size:30px; color:var(--gray); margin-top:16px; }
+
+/* === Count-up metrics + hover tooltip === */
+.metrics{ display:flex; gap:120px; margin-top:46px; }
+.metric .big{ font-size:130px; font-weight:900; color:var(--accent); line-height:1; }
+.metric .lab{ font-size:32px; color:var(--gray); margin-top:10px; }
+.term{ color:var(--accent); border-bottom:3px dotted var(--accent); cursor:help; position:relative; font-weight:600; }
+.term .tip{ position:absolute; left:0; bottom:135%; width:560px; background:#1a1a1a; color:#fff; font-size:27px; line-height:1.4;
+  padding:18px 24px; border-radius:12px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:20; }
+.term:hover .tip{ opacity:1; }
+
+/* === Inline edit affordance (E key) === */
+.editing [contenteditable="true"]{ outline:2px dashed var(--accent); outline-offset:6px; border-radius:4px; }
+.editbadge{ position:fixed; left:24px; top:20px; background:var(--accent); color:#fff; font-size:22px; padding:9px 18px; border-radius:20px; display:none; z-index:9999; }
+.editing .editbadge{ display:block; }
+
+/* === Structured body (numbered lists, nested lists, plain paragraphs, links) === */
+.bodyflow{ max-width:1480px; }
+ol.bn{ list-style:none; margin:0; padding:0; counter-reset:bn; }
+ol.bn>li{ counter-increment:bn; font-size:46px; line-height:1.34; margin:0 0 30px; padding-left:62px; position:relative; max-width:1480px; }
+ol.bn>li::before{ content:counter(bn) "."; position:absolute; left:0; top:0; color:var(--accent); font-weight:700; }
+li > ul.b, li > ol.bn{ margin-top:12px; margin-left:34px; margin-bottom:8px; }
+li > ul.b > li, li > ol.bn > li{ font-size:40px; margin:0 0 16px; }
+ul.b ol.bn>li::before{ width:auto; height:auto; background:none; top:0; }
+p.bodyplain{ font-size:46px; line-height:1.34; margin:0 0 30px; max-width:1480px; }
+.bodyflow a{ color:var(--accent); text-decoration:underline; }
+.bodyflow em{ font-style:italic; }
+.bodyflow strong{ font-weight:700; }
+    .so-wrap{ display:flex; align-items:center; height:100%; }
+    .so-left{ flex:0 0 60%; text-align:center; padding:0 56px; }
+    .so-title{ font-size:84px; font-weight:900; color:var(--accent); line-height:1.05; }
+    .so-sub{ font-size:34px; color:var(--gray); margin-top:22px; line-height:1.3; }
+    .so-rule{ width:2px; align-self:stretch; background:var(--lightgray,#d4d8e0); margin:70px 0; }
+    .so-list{ flex:1; padding-left:64px; }
+    .so-cur{ font-size:38px; font-weight:700; color:var(--accent); margin:22px 0; padding-left:46px; text-indent:-46px; }
+    .so-cur::before{ content:"\25B6"; color:var(--accent); margin-right:20px; font-size:30px; }
+    .so-oth{ font-size:34px; color:var(--gray); margin:22px 0; padding-left:46px; text-indent:-46px; }
+    .so-oth::before{ content:"\25A0"; color:var(--gray); margin-right:22px; font-size:22px; vertical-align:middle; }
+
+/* ===== Speaker notes + two-screen presenter view (reusable, zero-cost on audience) ===== */
+.notes{ display:none; }
+body.role-speaker .deck-viewport{ display:none; }
+body.role-speaker .editbadge{ display:none !important; }
+.present{ position:fixed; inset:0; z-index:9998; background:#1b1e25; color:#fff; display:flex; flex-direction:column; font-family:'Source Sans 3',sans-serif; }
+.present-bar{ display:flex; align-items:center; gap:30px; padding:14px 30px; background:#12141a; font-size:30px; }
+.present-bar .p-clock{ color:#c7cfe0; font-variant-numeric:tabular-nums; }
+.present-bar .p-timer{ color:#fff; font-weight:700; cursor:pointer; background:var(--accent); padding:4px 18px; border-radius:8px; font-variant-numeric:tabular-nums; }
+.present-bar .p-count{ margin-left:auto; color:#9aa6bf; font-weight:700; font-variant-numeric:tabular-nums; }
+.present-main{ flex:1; display:flex; gap:18px; padding:18px 22px; min-height:0; }
+.p-pane{ display:flex; flex-direction:column; min-width:0; }
+.p-pane.p-cur{ flex:3; } .p-pane.p-nxt{ flex:2; }
+.p-lab{ font-size:19px; letter-spacing:.16em; text-transform:uppercase; color:#8b97b3; margin-bottom:8px; }
+.p-frame{ flex:1; width:100%; border:0; border-radius:10px; background:#33363d; box-shadow:0 6px 26px rgba(0,0,0,.45); }
+.present-notes{ height:27%; padding:14px 30px 20px; background:#12141a; overflow:auto; }
+.present-notes .p-notes-body{ font-size:32px; line-height:1.45; color:#eef1f7; }
+.present-notes .p-notes-body p{ margin:0 0 12px; }
+.p-empty{ color:#5f6a85; font-style:italic; }
+
+/* === Speech bubbles (quotes, voices, "what people said") ===
+   Markup: .bubbles > .bubble > p. Add .alt for the second color (tail flips right).
+   Add .frag to reveal bubbles one click at a time. */
+.bubbles{ display:flex; flex-wrap:wrap; gap:44px 40px; justify-content:center; align-items:center; margin-bottom:44px; }
+.bubble{ position:relative; background:var(--accent); color:#fff; border-radius:40px; padding:22px 36px; max-width:520px; }
+.bubble p{ font-size:38px; line-height:1.25; margin:0; font-weight:600; }
+.bubble::after{ content:""; position:absolute; bottom:-22px; left:60px; border-width:24px 18px 0 0; border-style:solid; border-color:var(--accent) transparent transparent transparent; }
+.bubble.alt{ background:var(--accent-2); } .bubble.alt::after{ border-color:var(--accent-2) transparent transparent transparent; left:auto; right:60px; border-width:24px 0 0 18px; }
+  </style>
+</head>
+<body>
+<div class="editbadge">EDIT MODE &middot; click text to change it &middot; press E to exit</div>
+<div class="deck-viewport"><div class="deck-stage">
+
+  <!-- 1. TITLE -->
+  <section class="slide active chrome">
+    <div class="center">
+      <div class="t-title">Presentation Title</div>
+      <div class="t-sub">Subtitle goes here</div>
+      <div class="t-meta">Prof. Your Name<span>Your University</span></div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div>
+  </section>
+
+  <!-- 2. SECTION DIVIDER -->
+  <section class="slide">
+    <div class="pad mid"><div class="d-wrap">
+      <div class="d-part">Part One</div>
+      <div class="d-title">Section title</div>
+    </div></div>
+  </section>
+
+  <!-- 3. STATIC BULLETS (matches Beamer) -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Pruning a research idea</h2>
+      <ul class="b">
+        <li>Will people care about the answer? Decide the stakes before the cleverness.</li>
+        <li>Is there a credible source of variation to identify the effect?</li>
+        <li>Can you get the data, and is it good enough to convince a skeptic?</li>
+      </ul>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div>
+    <div class="pg">3</div>
+  </section>
+
+  <!-- 4. CLICK-TO-REVEAL BUILD (interaction) -->
+  <section class="slide chrome">
+    <div class="hint">Press &rarr; / click to build</div>
+    <div class="pad">
+      <h2 class="ftitle">Builds, like Beamer \pause &mdash; but smoother</h2>
+      <ul class="b">
+        <li class="frag">Reveal one point at a time, on click</li>
+        <li class="frag">Keeps the room focused on the current idea</li>
+        <li class="frag">No separate overlay frames to manage <small>each item just fades up in place</small></li>
+      </ul>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div>
+    <div class="pg">4</div>
+  </section>
+
+  <!-- 5. ANIMATED CHART (motion) -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Charts that draw themselves</h2>
+      <div class="chart">
+        <div class="bar"><div class="barval">12</div><div class="barfill" style="--h:100%"></div><div class="barlab">Idea</div></div>
+        <div class="bar"><div class="barval">7</div><div class="barfill" style="--h:58%"></div><div class="barlab">Draft</div></div>
+        <div class="bar"><div class="barval">4</div><div class="barfill" style="--h:33%"></div><div class="barlab">Submit</div></div>
+        <div class="bar"><div class="barval">2</div><div class="barfill" style="--h:17%"></div><div class="barlab">Publish</div></div>
+      </div>
+      <div class="note">Bars animate up each time the slide opens. (Illustrative numbers.)</div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div>
+    <div class="pg">5</div>
+  </section>
+
+  <!-- 6. REVEAL THE ANSWER (interaction) -->
+  <section class="slide chrome">
+    <div class="hint">Press &rarr; / click to reveal</div>
+    <div class="pad">
+      <h2 class="ftitle">Pose, pause, then reveal</h2>
+      <div class="qa">
+        <div class="q">What is the single most common reason a paper gets rejected?</div>
+        <div class="a frag">The question was not important enough to justify the effort. (Click to reveal &mdash; great for cold-calling.)</div>
+      </div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div>
+    <div class="pg">6</div>
+  </section>
+
+  <!-- 7. LOOPING MOTION (gif/video stand-in) -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Embed GIFs, video, or live animation</h2>
+      <div class="flow">
+        <div class="node">Idea</div>
+        <div class="link"></div>
+        <div class="node n2">Test</div>
+        <div class="link l2"></div>
+        <div class="node n3">Scale</div>
+      </div>
+      <div class="note">This is a looping CSS animation. A real <code>.gif</code> or <code>&lt;video&gt;</code> drops in the exact same way &mdash; autoplay, loop, no plugins.</div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div>
+    <div class="pg">7</div>
+  </section>
+
+  <!-- IN-SLIDE SHOW / HIDE -->
+  <section class="slide chrome">
+    <div class="hint">Click a row to expand</div>
+    <div class="pad">
+      <h2 class="ftitle">Reveal detail on demand, in place</h2>
+      <div class="togglerow no-advance">
+        <div class="tg"><div class="head">Adverse selection <span class="sign">+</span></div><div class="body"><p>A sorting problem: the insider knows more than the outsider <em>before</em> the contract is signed.</p></div></div>
+        <div class="tg"><div class="head">Moral hazard <span class="sign">+</span></div><div class="body"><p>An incentive problem: the insider's actions are unobservable <em>after</em> the contract is signed.</p></div></div>
+        <div class="tg"><div class="head">Why VC exists <span class="sign">+</span></div><div class="body"><p>Specialized intermediaries emerge to screen, monitor, and stage capital around these frictions.</p></div></div>
+      </div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- TABS -->
+  <section class="slide chrome">
+    <div class="hint">Click the tabs</div>
+    <div class="pad">
+      <h2 class="ftitle">Swap content without leaving the slide</h2>
+      <div class="tabs no-advance">
+        <div class="tab on" data-tab="t1">Seed</div>
+        <div class="tab" data-tab="t2">Series A</div>
+        <div class="tab" data-tab="t3">Growth</div>
+      </div>
+      <div class="tabpanel on" id="t1">Seed: small checks, high uncertainty &mdash; a founder and an idea.</div>
+      <div class="tabpanel" id="t2">Series A: early product-market fit, first real metrics, scaling the team.</div>
+      <div class="tabpanel" id="t3">Growth: proven unit economics, capital to expand and defend market share.</div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- LIVE SLIDER WIDGET -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Drag a parameter, watch the answer move</h2>
+      <div class="widget no-advance">
+        <div class="row">Discount rate:
+          <input id="rate" type="range" min="5" max="40" value="15">
+          <b><span id="rateval">15</span>%</b>
+        </div>
+        <div class="out">$<span id="pv">&mdash;</span>M</div>
+        <div class="cap">Present value of $100M received in 5 years. Comparative statics, live &mdash; impossible in a PDF.</div>
+      </div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- COUNTERS + HOVER TOOLTIP + INLINE EDIT -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">More small touches</h2>
+      <div class="metrics">
+        <div class="metric"><div class="big" data-count="100">0</div><div class="lab">count-up on entry (illustrative)</div></div>
+        <div class="metric"><div class="big" data-count="7">0</div><div class="lab">rounds</div></div>
+      </div>
+      <p style="font-size:40px;margin-top:48px;">Hover <span class="term">moral hazard<span class="tip">An incentive problem: the insider's actions are unobservable after contracting.</span></span> for an inline definition &mdash; and press <b>E</b> to edit any text on the slide live.</p>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- SECTION SLIDE WITH RUNNING OUTLINE -->
+  <section class="slide chrome">
+    <div class="pad">
+      <div class="so-wrap">
+        <div class="so-left">
+          <div class="so-title">Section two</div>
+          <div class="so-sub"></div>
+        </div>
+        <div class="so-rule"></div>
+        <div class="so-list">
+          <div class="so-oth">Section one</div>
+          <div class="so-cur">Section two</div>
+          <div class="so-oth">Section three</div>
+        </div>
+      </div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- SPEECH BUBBLES (click to reveal each) -->
+  <section class="slide chrome">
+    <div class="hint">Press &rarr; / click to reveal</div>
+    <div class="pad">
+      <h2 class="ftitle">Speech bubbles</h2>
+      <div class="bubbles">
+        <div class="bubble frag"><p>Quote one</p></div>
+        <div class="bubble frag alt"><p>Quote two</p></div>
+        <div class="bubble frag"><p>A longer quote that wraps onto a second line</p></div>
+        <div class="bubble frag alt"><p>Quote four</p></div>
+      </div>
+    </div>
+    <div class="notes">Speaker notes go here. Press S to open the presenter view.</div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- 8. TWO-COLUMN CARDS -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Who to write with</h2>
+      <div class="cols">
+        <div class="card"><h3>Look for</h3><p>Complementary skills</p><p>Shared quality standards</p><p>Reliable follow-through</p></div>
+        <div class="card warn"><h3>Watch for</h3><p>Mismatched pace</p><p>Unclear credit</p><p>No shared deadline</p></div>
+      </div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div>
+    <div class="pg">8</div>
+  </section>
+
+</div></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')]; let i=0;
+const frags=s=>[...s.querySelectorAll('.frag')];
+
+// auto page numbers (so adding slides never breaks numbering)
+slides.forEach((s,k)=>{ const pg=s.querySelector('.pg'); if(pg) pg.textContent=k+1; });
+
+// count-up metrics, fired when a slide becomes active
+function runCounters(s){
+  s.querySelectorAll('[data-count]').forEach(el=>{
+    const target=+el.dataset.count; let v=0; const step=Math.max(1,Math.round(target/40));
+    clearInterval(el._t);
+    el._t=setInterval(()=>{ v+=step; if(v>=target){v=target;clearInterval(el._t);} el.textContent=v; },25);
+  });
+}
+
+function show(n){
+  i=(n+slides.length)%slides.length;
+  slides.forEach((s,k)=>{ s.classList.toggle('active',k===i); if(k!==i) frags(s).forEach(f=>f.classList.remove('on')); });
+  runCounters(slides[i]);
+}
+function next(){ const s=slides[i]; const hidden=frags(s).find(f=>!f.classList.contains('on'));
+  if(hidden){ hidden.classList.add('on'); return; } if(i<slides.length-1) show(i+1); }
+function prev(){ const s=slides[i]; const shown=frags(s).filter(f=>f.classList.contains('on'));
+  if(shown.length){ shown[shown.length-1].classList.remove('on'); return; } if(i>0) show(i-1); }
+
+// advance on click — but NOT when clicking interactive controls or while editing
+addEventListener('click',e=>{
+  if(document.body.classList.contains('editing')) return;
+  if(e.target.closest('.no-advance')) return;
+  next();
+});
+
+// keyboard: skip nav while typing in an input or editing text
+addEventListener('keydown',e=>{
+  const ae=document.activeElement;
+  if((e.key==='e'||e.key==='E') && !(ae && ae.isContentEditable)){ toggleEdit(); return; }
+  if(ae && (ae.tagName==='INPUT' || ae.isContentEditable)) return;
+  if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+});
+
+// in-slide show/hide toggles
+document.querySelectorAll('.tg .head').forEach(h=>h.addEventListener('click',()=>{
+  const open=h.parentElement.classList.toggle('open');
+  h.querySelector('.sign').textContent = open ? '–' : '+';
+}));
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  t.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.tab));
+}));
+
+// live slider: present value of $100M in 5 years
+const rate=document.getElementById('rate');
+function pv(){ const r=+rate.value/100;
+  document.getElementById('rateval').textContent=rate.value;
+  document.getElementById('pv').textContent=(100/Math.pow(1+r,5)).toFixed(1); }
+if(rate){ rate.addEventListener('input',pv); pv(); }
+
+// inline edit (E): make current slide's text editable, autosave to localStorage
+function editTargets(){ return [...slides[i].querySelectorAll('.ftitle, ul.b li, .bn li, .tabpanel, .metric .lab, .card p, .qa .q, .d-title, .t-title, .t-sub, .so-title, .so-sub, .so-oth, .so-cur, .bubble p, .bodyplain')]; }
+function toggleEdit(){
+  const on=document.body.classList.toggle('editing');
+  editTargets().forEach(el=>{ el.contentEditable=on; });
+  if(!on){ try{ localStorage.setItem('s7edit', JSON.stringify(editTargets().map(el=>el.innerHTML))); }catch(e){} }
+}
+
+// Edits made with E live only in the open page. Copy the changes back into the
+// .html file (or have your AI assistant read the live page and merge them).
+
+function fit(){const s=document.querySelector('.deck-stage');const k=Math.min(innerWidth/1920,innerHeight/1080);
+s.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`;}
+addEventListener('resize',fit);fit();
+const start=(parseInt(location.hash.slice(1))||1)-1; show(start);
+addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1));
+
+/* ===== Two-screen presenter view (reusable; press S on the slide to open) ===== */
+(function(){
+  const CH = ('BroadcastChannel' in window) ? new BroadcastChannel('styled-deck:'+location.pathname) : null;
+  const P = new URLSearchParams(location.search);
+  const ROLE = P.get('role') || 'stage';      // stage | speaker | embed
+  const WHICH = P.get('which') || 'current';   // embed only
+  document.body.classList.add('role-'+ROLE);
+
+  const _show = show;                          // wrap render: keep windows in sync
+  show = function(n, silent){
+    _show(n);
+    if(ROLE==='speaker') paint();
+    if(ROLE==='embed') return;                 // previews never broadcast
+    if(CH && !silent) CH.postMessage({t:'go', i:i});
+  };
+  if(CH){
+    CH.onmessage = function(e){
+      const m = e.data||{};
+      if(m.t==='ping'){ if(ROLE!=='embed') CH.postMessage({t:'go', i:i}); return; }
+      if(m.t!=='go') return;
+      let target = m.i;
+      if(ROLE==='embed' && WHICH==='next') target = Math.min(m.i+1, slides.length-1);
+      show(target, true);
+    };
+    CH.postMessage({t:'ping'});                // snap to a presentation already running
+  }
+  if(ROLE==='embed'){ document.documentElement.style.pointerEvents='none'; return; }
+
+  function openSpeaker(){
+    const u = new URL(location.href);
+    u.searchParams.set('role','speaker'); u.hash = '#'+(i+1);
+    window.open(u.href,'deck-speaker','width=1280,height=860');
+  }
+  if(ROLE==='stage'){
+    addEventListener('keydown', function(e){
+      const ae=document.activeElement;
+      if((e.key==='s'||e.key==='S') && !(ae && ae.isContentEditable)){ e.preventDefault(); openSpeaker(); }
+    });
+  }
+
+  function pad(n){ return (n<10?'0':'')+n; }
+  function paint(){
+    const node = slides[i].querySelector('.notes');
+    const body = document.querySelector('.p-notes-body');
+    if(body) body.innerHTML = (node && node.innerHTML.trim()) ? node.innerHTML : '<span class="p-empty">(no notes)</span>';
+    const cnt = document.querySelector('.p-count'); if(cnt) cnt.textContent = (i+1)+' / '+slides.length;
+  }
+  if(ROLE==='speaker'){
+    const base = location.pathname;
+    let T0 = Date.now();
+    const d = document.createElement('div'); d.className='present no-advance';
+    d.innerHTML =
+      '<div class="present-bar"><span class="p-clock"></span>'+
+      '<span class="p-timer" title="click to reset">00:00</span><span class="p-count"></span></div>'+
+      '<div class="present-main">'+
+      '<div class="p-pane p-cur"><div class="p-lab">Current</div>'+
+      '<iframe class="p-frame" src="'+base+'?role=embed&which=current#'+(i+1)+'"></iframe></div>'+
+      '<div class="p-pane p-nxt"><div class="p-lab">Next</div>'+
+      '<iframe class="p-frame" src="'+base+'?role=embed&which=next#'+Math.min(i+2,slides.length)+'"></iframe></div>'+
+      '</div>'+
+      '<div class="present-notes"><div class="p-lab">Notes</div><div class="p-notes-body"></div></div>';
+    document.body.appendChild(d);
+    function clock(){
+      const now=new Date();
+      const cl=d.querySelector('.p-clock'); if(cl) cl.textContent=pad(now.getHours())+':'+pad(now.getMinutes());
+      const s=Math.floor((Date.now()-T0)/1000);
+      const tm=d.querySelector('.p-timer'); if(tm) tm.textContent=pad(Math.floor(s/60))+':'+pad(s%60);
+    }
+    d.querySelector('.p-timer').addEventListener('click', function(ev){ ev.stopPropagation(); T0=Date.now(); clock(); });
+    setInterval(clock,1000); clock(); paint();
+  }
+})();
+</script>
+</body>
+</html>

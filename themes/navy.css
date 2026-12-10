@@ -1,0 +1,8 @@
+/* Navy theme: the author's own teaching-deck colors. Paste this :root block
+   over the one in your deck's <style> to switch themes. */
+:root{
+  --accent:#2c3e8f; --accent-2:#5b7fc4;
+  --red:#c0392b; --green:#27ae60;
+  --gray:#555555; --lightgray:#dddddd; --headergray:#888888;
+  --ink:#1a1a1a;
+}
