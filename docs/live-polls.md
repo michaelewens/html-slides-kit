@@ -101,6 +101,7 @@ the bearer header.
 | Symptom | Likely cause |
 |---|---|
 | "Wrong password" but it is right | The deck's origin is not allowed by the server's CORS settings. |
+| "Cannot reach the poll server" | Wrong `API` address, server down, or the server blocks the deck's origin. |
 | Login works, next call unauthenticated | Cookie auth instead of the bearer header. |
 | Slide stuck on "Loading the poll…" | The script stopped early: check the browser console. |
 | Slide blank or no QR code | `vendor/qrcode.min.js` missing, or `SESSION`/`SLOT` point at nothing. |

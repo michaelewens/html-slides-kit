@@ -36,6 +36,7 @@ the deck file is never changed and relative image paths still resolve.
   `all` shows everything; `none` shows each slide's starting state.
 - `--compress printer` (default) runs Ghostscript at 300 dpi, if Ghostscript is
   installed. `ebook` is 150 dpi. `none` skips it.
+- Charts are drawn and count-up numbers show their final values on every page.
 - Give anything that only makes sense live (a link to open, a demo button)
   `class="no-print"` and it is left out of the PDF.
 
@@ -49,15 +50,12 @@ python3 scripts/check_styles.py deck.html     # one type scale, no stray font si
 bash scripts/check_overflow.sh deck.html      # flags slides whose content reaches the footer
 ```
 
-`check_overflow.sh` needs ImageMagick. Its flags are candidates to look at, not
-verdicts: arrows and chart labels near the bottom can flag harmlessly.
+`check_overflow.sh` needs ImageMagick. It checks every slide with all
+click-to-reveal items shown. Its flags are candidates to look at, not verdicts:
+arrows and chart labels near the bottom can flag harmlessly.
 
-To screenshot one slide:
+To screenshot one slide (here slide 5):
 
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-  --hide-scrollbars --window-size=1600,900 --virtual-time-budget=2600 \
-  --screenshot=slide.png "file:///abs/path/deck.html#5"
+bash scripts/screenshot_slide.sh deck.html 5 slide5.png
 ```
-
-`#5` jumps to slide 5; the time budget lets animations finish before capture.

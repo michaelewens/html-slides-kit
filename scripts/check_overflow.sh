@@ -4,6 +4,10 @@
 # CANDIDATE, not a verdict: open the flagged slides and look. Arrows and chart
 # axis labels can flag harmlessly.
 #
+# It checks a temporary copy (written beside the deck, then deleted) with every
+# click-to-reveal item shown and every chart drawn, so content that only
+# appears after clicks is checked too.
+#
 # Usage: check_overflow.sh <deck.html> [out_dir]
 # Requires: Chrome/Chromium and ImageMagick (`magick`).
 set -euo pipefail
@@ -13,9 +17,12 @@ source "$(dirname "$0")/find_chrome.sh"
 command -v magick >/dev/null || { echo "needs ImageMagick (magick)" >&2; exit 1; }
 N=$(grep -o '<section class="slide' "$DECK" | wc -l | tr -d ' ')
 mkdir -p "$OUT"
+TMPHTML="$(dirname "$DECK")/.overflow_$$_$(basename "$DECK")"
+trap 'rm -f "$TMPHTML"' EXIT
+sed 's#</head>#<style>.frag{opacity:1!important;visibility:visible!important;transform:none!important;}.barfill{height:var(--h)!important;}</style></head>#' "$DECK" > "$TMPHTML"
 for n in $(seq 1 "$N"); do
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size=1920,1080 \
-    --virtual-time-budget=2200 --screenshot="$OUT/ovf$n.png" "file://$DECK#$n" 2>/dev/null
+    --virtual-time-budget=2200 --screenshot="$OUT/ovf$n.png" "file://$TMPHTML#$n" 2>/dev/null
 done
 echo "flagged slides (band mean < 0.998):"
 for n in $(seq 1 "$N"); do

@@ -59,6 +59,16 @@ ul.b{ list-style:none; margin:0; padding:0; }
 ul.b li{ font-size:46px; line-height:1.34; margin:0 0 30px; padding-left:50px; position:relative; max-width:1480px; }
 ul.b li::before{ content:""; position:absolute; left:0; top:.43em; width:.43em; height:.43em; background:var(--accent); }
 ul.b li small{ display:block; font-size:34px; color:var(--gray); margin-top:4px; }
+/* One sanctioned smaller bullet size, for a slide where 46px cannot fit:
+   <ul class="b dense">. Shrink images before reaching for this. */
+ul.b.dense li{ font-size:38px; line-height:1.3; margin:0 0 18px; }
+/* Sanctioned list sizes: scripts/check_styles.py fails on any other list font-size rule. */
+/* STYLE-OK: ul.b li{ */
+/* STYLE-OK: ul.b li small{ */
+/* STYLE-OK: ul.b.dense li{ */
+/* STYLE-OK: ol.bn>li{ */
+/* STYLE-OK: li > ul.b > li, li > ol.bn > li{ */
+/* STYLE-OK: .split ul.b li{ */
 
 /* Fragments (click-to-reveal builds) */
 .frag{ opacity:0; transform:translateY(14px); transition:opacity .4s ease, transform .4s ease; }
@@ -245,7 +255,7 @@ body.role-speaker .editbadge{ display:none !important; }
     </div>
     <div class="rule"></div><div class="wm">Your University</div>
     <div class="ctr">Course Name &middot; Term</div>
-    <div class="pg">3</div>
+    <div class="pg"></div>
   </section>
 
   <!-- 4. CLICK-TO-REVEAL BUILD (interaction) -->
@@ -261,7 +271,7 @@ body.role-speaker .editbadge{ display:none !important; }
     </div>
     <div class="rule"></div><div class="wm">Your University</div>
     <div class="ctr">Course Name &middot; Term</div>
-    <div class="pg">4</div>
+    <div class="pg"></div>
   </section>
 
   <!-- 5. ANIMATED CHART (motion) -->
@@ -278,7 +288,7 @@ body.role-speaker .editbadge{ display:none !important; }
     </div>
     <div class="rule"></div><div class="wm">Your University</div>
     <div class="ctr">Course Name &middot; Term</div>
-    <div class="pg">5</div>
+    <div class="pg"></div>
   </section>
 
   <!-- 6. REVEAL THE ANSWER (interaction) -->
@@ -293,7 +303,7 @@ body.role-speaker .editbadge{ display:none !important; }
     </div>
     <div class="rule"></div><div class="wm">Your University</div>
     <div class="ctr">Course Name &middot; Term</div>
-    <div class="pg">6</div>
+    <div class="pg"></div>
   </section>
 
   <!-- 7. LOOPING MOTION (gif/video stand-in) -->
@@ -311,10 +321,10 @@ body.role-speaker .editbadge{ display:none !important; }
     </div>
     <div class="rule"></div><div class="wm">Your University</div>
     <div class="ctr">Course Name &middot; Term</div>
-    <div class="pg">7</div>
+    <div class="pg"></div>
   </section>
 
-  <!-- IN-SLIDE SHOW / HIDE -->
+  <!-- 8. IN-SLIDE SHOW / HIDE -->
   <section class="slide chrome">
     <div class="hint">Click a row to expand</div>
     <div class="pad">
@@ -329,7 +339,7 @@ body.role-speaker .editbadge{ display:none !important; }
     <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
   </section>
 
-  <!-- TABS -->
+  <!-- 9. TABS -->
   <section class="slide chrome">
     <div class="hint">Click the tabs</div>
     <div class="pad">
@@ -347,7 +357,7 @@ body.role-speaker .editbadge{ display:none !important; }
     <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
   </section>
 
-  <!-- LIVE SLIDER WIDGET -->
+  <!-- 10. LIVE SLIDER WIDGET -->
   <section class="slide chrome">
     <div class="pad">
       <h2 class="ftitle">Drag a parameter, watch the answer move</h2>
@@ -364,7 +374,7 @@ body.role-speaker .editbadge{ display:none !important; }
     <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
   </section>
 
-  <!-- COUNTERS + HOVER TOOLTIP + INLINE EDIT -->
+  <!-- 11. COUNTERS + HOVER TOOLTIP + INLINE EDIT -->
   <section class="slide chrome">
     <div class="pad">
       <h2 class="ftitle">More small touches</h2>
@@ -378,7 +388,7 @@ body.role-speaker .editbadge{ display:none !important; }
     <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
   </section>
 
-  <!-- SECTION SLIDE WITH RUNNING OUTLINE -->
+  <!-- 12. SECTION SLIDE WITH RUNNING OUTLINE -->
   <section class="slide chrome">
     <div class="pad">
       <div class="so-wrap">
@@ -398,7 +408,7 @@ body.role-speaker .editbadge{ display:none !important; }
     <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
   </section>
 
-  <!-- SPEECH BUBBLES (click to reveal each) -->
+  <!-- 13. SPEECH BUBBLES (click to reveal each) -->
   <section class="slide chrome">
     <div class="hint">Press &rarr; / click to reveal</div>
     <div class="pad">
@@ -415,7 +425,66 @@ body.role-speaker .editbadge{ display:none !important; }
     <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
   </section>
 
-  <!-- 8. TWO-COLUMN CARDS -->
+  <!-- 14. NUMBERED LIST -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Numbered list</h2>
+      <ol class="bn">
+        <li>First step</li>
+        <li>Second step
+          <ul class="b"><li>A nested point</li></ul>
+        </li>
+        <li>Third step</li>
+      </ol>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- 15. TEXT + SCREENSHOTS -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Text and screenshots side by side</h2>
+      <div class="split">
+        <div class="txt"><ul class="b">
+          <li>First point</li>
+          <li>Second point</li>
+          <li>Third point</li>
+        </ul></div>
+        <div class="media">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='420'%3E%3Crect width='100%25' height='100%25' fill='%23e9edf2'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='36' fill='%23888' text-anchor='middle' dominant-baseline='middle'%3EScreenshot%3C/text%3E%3C/svg%3E" alt="">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='420'%3E%3Crect width='100%25' height='100%25' fill='%23e9edf2'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='36' fill='%23888' text-anchor='middle' dominant-baseline='middle'%3EScreenshot%3C/text%3E%3C/svg%3E" alt="" style="max-height:230px;">
+        </div>
+      </div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- 16. TITLE + ONE IMAGE -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Title and one image</h2>
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='560'%3E%3Crect width='100%25' height='100%25' fill='%23e9edf2'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='44' fill='%23888' text-anchor='middle' dominant-baseline='middle'%3EFigure%3C/text%3E%3C/svg%3E" alt="" style="display:block; margin:20px auto 0; width:1100px;">
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- 17. CORNER IMAGE WITH WRAPPING TEXT -->
+  <section class="slide chrome">
+    <div class="pad">
+      <h2 class="ftitle">Corner image</h2>
+      <div class="bodyflow">
+        <img class="corner-tr" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='100%25' height='100%25' fill='%23e9edf2'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23888' text-anchor='middle' dominant-baseline='middle'%3EQR code%3C/text%3E%3C/svg%3E" alt="" style="width:300px">
+        <p class="bodyplain">Text wraps around the image in the top-right corner. Replace this paragraph with your own text. The image must be the first thing inside the <code>.bodyflow</code> block.</p>
+      </div>
+    </div>
+    <div class="rule"></div><div class="wm">Your University</div>
+    <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
+  </section>
+
+  <!-- 18. TWO-COLUMN CARDS -->
   <section class="slide chrome">
     <div class="pad">
       <h2 class="ftitle">Who to write with</h2>
@@ -426,7 +495,7 @@ body.role-speaker .editbadge{ display:none !important; }
     </div>
     <div class="rule"></div><div class="wm">Your University</div>
     <div class="ctr">Course Name &middot; Term</div>
-    <div class="pg">8</div>
+    <div class="pg"></div>
   </section>
 
 </div></div>
@@ -466,8 +535,9 @@ addEventListener('click',e=>{
 // keyboard: skip nav while typing in an input or editing text
 addEventListener('keydown',e=>{
   const ae=document.activeElement;
+  if(ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)) return;   // typing in a form field
   if((e.key==='e'||e.key==='E') && !(ae && ae.isContentEditable)){ toggleEdit(); return; }
-  if(ae && (ae.tagName==='INPUT' || ae.isContentEditable)) return;
+  if(ae && ae.isContentEditable) return;
   if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
 });
@@ -481,22 +551,22 @@ document.querySelectorAll('.tg .head').forEach(h=>h.addEventListener('click',()=
 // tabs
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   t.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
-  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.tab));
+  t.closest('.slide').querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.tab));
 }));
 
-// live slider: present value of $100M in 5 years
+// live slider (example): present value of $100M in 5 years. For your own widget,
+// change the element ids (rate, rateval, pv) and the formula; ids must be unique in the deck.
 const rate=document.getElementById('rate');
 function pv(){ const r=+rate.value/100;
   document.getElementById('rateval').textContent=rate.value;
   document.getElementById('pv').textContent=(100/Math.pow(1+r,5)).toFixed(1); }
 if(rate){ rate.addEventListener('input',pv); pv(); }
 
-// inline edit (E): make current slide's text editable, autosave to localStorage
+// inline edit (E): make the current slide's text editable (changes live only in the open page)
 function editTargets(){ return [...slides[i].querySelectorAll('.ftitle, ul.b li, .bn li, .tabpanel, .metric .lab, .card p, .qa .q, .d-title, .t-title, .t-sub, .so-title, .so-sub, .so-oth, .so-cur, .bubble p, .bodyplain')]; }
 function toggleEdit(){
   const on=document.body.classList.toggle('editing');
   editTargets().forEach(el=>{ el.contentEditable=on; });
-  if(!on){ try{ localStorage.setItem('s7edit', JSON.stringify(editTargets().map(el=>el.innerHTML))); }catch(e){} }
 }
 
 // Edits made with E live only in the open page. Copy the changes back into the
@@ -544,7 +614,8 @@ addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1))
   if(ROLE==='stage'){
     addEventListener('keydown', function(e){
       const ae=document.activeElement;
-      if((e.key==='s'||e.key==='S') && !(ae && ae.isContentEditable)){ e.preventDefault(); openSpeaker(); }
+      if(ae && (['INPUT','TEXTAREA','SELECT'].includes(ae.tagName) || ae.isContentEditable)) return;
+      if(e.key==='s'||e.key==='S'){ e.preventDefault(); openSpeaker(); }
     });
   }
 

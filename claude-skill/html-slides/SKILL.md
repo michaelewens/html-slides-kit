@@ -41,11 +41,13 @@ line or two. The user reviews the reloaded slide and dictates the next change.
    "what this shows" lines. Put on the slide what the user gave you.
 5. **Images:** a slide with a title and one image keeps the image in normal flow
    inside `.pad`, never absolutely positioned. Bullets plus screenshots use the
-   `.split` grid. Many small screenshots: flatten them first with
-   `$KIT/scripts/stitch_collage.py`.
-6. **One type scale:** titles 76px, bullets 46px, one sanctioned 38px `.dense`
-   size where text cannot fit otherwise. When content overflows, shrink the
-   image, not the text.
+   `.split` grid. A corner image (QR code, logo) goes first inside a `.bodyflow`
+   block, with the text after it. Many small absolutely positioned screenshots:
+   flatten them first with `$KIT/scripts/stitch_collage.py`.
+6. **One type scale:** titles 76px, bullets 46px. Where 46px text cannot fit
+   on one slide, use `<ul class="b dense">` (38px). When content overflows,
+   shrink the image first, not the text. Never add inline `font-size` to titles
+   or list items; the full scale is in `$KIT/docs/style-guide.md`.
 7. **Section slides:** at the start of each section, add a running-outline slide
    (`.so-*`), by hand or with `$KIT/scripts/add_section_slides.py`.
 8. **Results slides** (regression tables, paper figures): follow
@@ -88,12 +90,13 @@ python3 $KIT/scripts/check_styles.py deck.html
 bash $KIT/scripts/check_overflow.sh deck.html
 ```
 
+`check_styles.py` must pass. `check_overflow.sh` (needs ImageMagick) checks
+every slide with all reveals shown; open each flagged slide and judge it.
+
 Then screenshot each new or changed slide and look at it:
 
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-  --hide-scrollbars --window-size=1600,900 --virtual-time-budget=2600 \
-  --screenshot=/tmp/slide.png "file:///abs/path/deck.html#N"
+bash $KIT/scripts/screenshot_slide.sh deck.html N /tmp/slideN.png
 ```
 
 ## PDF handouts

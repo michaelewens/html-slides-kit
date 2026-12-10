@@ -42,18 +42,22 @@ def main():
 
     specs = []
     for tag in re.findall(r'<img\s+[^>]*?>', sec):
-        src  = re.search(r'src="([^"]+)"', tag).group(1)
-        left = px(re.search(r'left:\s*([^;]+)', tag).group(1))
-        top  = px(re.search(r'top:\s*([^;]+)', tag).group(1))
-        w    = px(re.search(r'width:\s*([^;]+)', tag).group(1))
+        src_m = re.search(r'src="([^"]+)"', tag)
+        pos = [re.search(r'(?<![-\w])' + k + r':\s*([^;"]+)', tag) for k in ("left", "top", "width")]
+        if not src_m or not all(pos):
+            sys.exit("every <img> on the slide needs src and inline left/top/width (absolute "
+                     f"positioning) to be stitched; this one does not: {tag[:120]}")
+        src = src_m.group(1)
+        left, top, w = (px(m.group(1)) for m in pos)
         im = Image.open(os.path.normpath(os.path.join(slides_dir, src))).convert("RGBA")
         specs.append((src, left, top, w, w*im.size[1]/im.size[0], im))
     if not specs:
         sys.exit(f"slide {slide_no} has no <img> tags to stitch")
 
-    prefix = os.path.dirname(specs[0][0])                      # e.g. ../figures/media
+    prefix = os.path.dirname(specs[0][0])                      # e.g. images ("" if beside the deck)
     out_dir = os.path.normpath(os.path.join(slides_dir, prefix))
     out_path = os.path.join(out_dir, basename + ".png")
+    out_src = f"{prefix}/{basename}.png" if prefix else f"{basename}.png"
 
     minL = min(s[1] for s in specs); minT = min(s[2] for s in specs)
     bbox_w = max(s[1]+s[3] for s in specs) - minL
@@ -70,7 +74,7 @@ def main():
     disp_w = round(bbox_w*scale)
 
     sec2 = re.sub(r'\s*<img\s+[^>]*?>', '', sec)               # drop absolute imgs
-    flow = (f'\n      <img src="{prefix}/{basename}.png" '
+    flow = (f'\n      <img src="{out_src}" '
             f'style="display:block; margin:{TOP_MARGIN}px auto 0; width:{disp_w}px; max-width:100%;">')
     pi = sec2.index('<div class="pad"'); depth = 0; close = None
     for mt in re.finditer(r'<div\b|</div>', sec2[pi:]):

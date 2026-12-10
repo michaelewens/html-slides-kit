@@ -15,7 +15,9 @@ from Google Fonts; offline, the deck falls back to the system sans-serif.
 - **PDF handouts** with selectable text, one slide per page.
 - **Publish online** with one command on Cloudflare Pages; the guide is written
   so an AI agent can follow it. See [docs/publishing.md](docs/publishing.md).
-- **Edit in the browser** (`E`): click any text on a slide and change it.
+- **Edit in the browser** (`E`): click any text on a slide and change it. The
+  changes live only in the open page until you copy them into the `.html` file;
+  reloading discards them.
 - **Live content from web services** (optional). Because a deck is a web page, a
   slide can pull in live data. The included example is a poll slide: students
   answer on their phones and the results appear on the slide. It needs a poll
@@ -46,15 +48,30 @@ from Google Fonts; offline, the deck falls back to the system sans-serif.
 ## Quick start
 
 ```bash
-git clone <this repo> && cd html-slides-kit
+git clone https://github.com/michaelewens/html-slides-kit.git
+cd html-slides-kit
+mkdir -p ~/my-course
 cp templates/minimal.html ~/my-course/lecture1.html
-open ~/my-course/lecture1.html        # or double-click it
+open ~/my-course/lecture1.html     # macOS; on Linux: xdg-open; or double-click the file
 ```
 
-Then edit the HTML: replace the title, the footer (`Your University`,
-`Course Name · Term`) and the placeholder slide, and paste in slide types from
-`templates/showcase.html`. Arrow keys or a click move forward; `S` opens the
-presenter view.
+Then edit the HTML in any text editor:
+
+1. Replace `Presentation Title`, `Subtitle goes here`, `Prof. Your Name`,
+   `Your University` and `Course Name · Term`.
+2. Each slide is one `<section class="slide …">…</section>`. Copy the slide
+   types you want from `templates/showcase.html` (open it in a browser to see
+   them all) and paste them between the existing slides.
+3. Images go in a folder beside the deck (for example `images/`) and are
+   referenced with a relative path.
+4. Speaker notes go in `<div class="notes">…</div>` inside a slide.
+
+Arrow keys or a click move forward; `S` opens the presenter view. To make a
+PDF handout:
+
+```bash
+bash scripts/export_pdf.sh ~/my-course/lecture1.html
+```
 
 To present from two screens, serve the folder over HTTP so the windows stay in
 sync:
@@ -63,6 +80,15 @@ sync:
 cd ~/my-course && python3 -m http.server 8000
 # open http://localhost:8000/lecture1.html
 ```
+
+## Documentation
+
+- [Style guide and component catalog](docs/style-guide.md): every slide type, the type scale, keyboard shortcuts
+- [Presenting and PDF export](docs/presenter-and-pdf.md): presenter view, handouts, the checks to run before presenting
+- [Publishing online](docs/publishing.md): Cloudflare Pages, written for AI agents
+- [Results slides](docs/results-slides.md): presenting regression tables and figures
+- [Live poll slides](docs/live-polls.md): the optional poll example
+- [Themes](themes/README.md): switching or making a color theme
 
 ## Using it with Claude Code
 
@@ -84,6 +110,10 @@ Ask for it in one line, for example:
 
 Claude copies a template, fills in the title slide and footer, and adds the
 slides you described.
+
+You need to see the deck while you talk to Claude: a browser window beside the
+terminal that you refresh after each change works, as does a terminal with a
+built-in browser pane that Claude can reload.
 
 ### How it works in practice
 
@@ -132,7 +162,7 @@ templates/   minimal.html and showcase.html, the starting points
 themes/      color themes (neutral is the default; navy is the alternative)
 examples/    speech-bubbles.html
 docs/        style guide, presenting and PDF export, publishing online, results slides, live polls
-scripts/     PDF export, style and overflow checks, section slides, image stitching
+scripts/     PDF export, screenshots, style and overflow checks, section slides, image stitching
 polls/       optional live-poll slide and its QR code library
 claude-skill/  the Claude Code skill
 ```
@@ -141,8 +171,9 @@ claude-skill/  the Claude Code skill
 
 - Any modern browser to view and present.
 - For the scripts: Python 3, and Google Chrome or Chromium (PDF export,
-  overflow check). Optional: Ghostscript (smaller PDFs), ImageMagick (overflow
-  check), Pillow (`stitch_collage.py`).
+  screenshots, overflow check).
+- ImageMagick, for `check_overflow.sh`.
+- Optional: Ghostscript (smaller PDFs), Pillow (`stitch_collage.py`).
 
 ## License
 

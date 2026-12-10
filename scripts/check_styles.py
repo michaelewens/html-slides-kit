@@ -2,7 +2,7 @@
 """Style checker for decks built from this kit.
 
 Enforces one type scale, which live editing tends to erode one "small fix" at a time:
-  - exactly ONE .ftitle font-size rule (titles never resized per-slide)
+  - exactly ONE .ftitle font-size rule, and it is 76px (titles never resized per-slide)
   - NO inline font-size on <h2 class="ftitle">, <ul>, or <li>
   - every bullet-size rule (ul.b / ol.bn selectors with font-size) must be in the
     deck's sanctioned set, declared in a comment block:  /* STYLE-OK: <selector-prefix> */
@@ -36,9 +36,11 @@ for m in re.finditer(r'<h2 class="ftitle"[^>]*style="[^"]*font-size[^"]*"', h):
 for m in re.finditer(r'<(?:ul|li)[^>]*style="[^"]*font-size[^"]*"', h):
     errors.append(f"inline font-size on a list element: {m.group(0)[:90]}")
 
-n_ftitle = len(re.findall(r'\.ftitle\s*\{[^}]*font-size', h))
-if n_ftitle != 1:
-    errors.append(f"expected exactly 1 .ftitle font-size rule, found {n_ftitle}")
+ftitle_rules = re.findall(r'\.ftitle\s*\{[^}]*font-size:\s*([\d.]+px)', h)
+if len(ftitle_rules) != 1:
+    errors.append(f"expected exactly 1 .ftitle font-size rule, found {len(ftitle_rules)}")
+elif ftitle_rules[0] != "76px":
+    errors.append(f".ftitle font-size is {ftitle_rules[0]}, expected 76px")
 
 bullet_rules = []
 for line in h.split("\n"):

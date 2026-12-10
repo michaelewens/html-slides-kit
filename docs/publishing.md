@@ -51,8 +51,9 @@ address, and optional custom domains.
    ```
 
    Copy a deck in with everything its relative paths point to. Before copying,
-   list the deck's `src=` and `href=` targets and check that each one exists
-   in the new location.
+   list the deck's `src=` and `href=` targets that are relative paths (skip
+   any starting with `http://`, `https://`, `data:` or `#`, such as the Google
+   Fonts link) and check that each one exists in the new location.
 
 4. **Create the Pages project** (name: lowercase letters, numbers, hyphens):
 
@@ -95,9 +96,11 @@ user's step, since it needs access to the domain's DNS.
 
 A poll slide talks to a separate poll server (see [live-polls.md](live-polls.md)).
 The server has to allow the published site's origin (for example
-`https://my-slides.pages.dev`, or the custom domain) in its CORS settings, or
-every poll action fails while the question still displays. Add the origin on the
-server before class, not after the first failure.
+`https://my-slides.pages.dev`, or the custom domain) in its CORS settings. What
+fails without it depends on the server: if it blocks the origin entirely, the
+slide shows "Cannot reach the poll server"; if it allows reads from anywhere but
+restricts writes, the question shows but opening, revealing and closing fail.
+Add the origin on the server before class, not after the first failure.
 
 ## Checklist after a deploy
 

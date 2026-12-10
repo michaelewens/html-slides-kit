@@ -91,9 +91,9 @@
            font-variant-numeric:tabular-nums;}
 .pill{display:inline-flex;align-items:center;gap:10px;background:#f5f5f7;border-radius:999px;padding:8px 20px;}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--lightgray);}
-.dot.live{background:var(--green);animation:pulse 1.8s ease-in-out infinite;}
+.dot.live{background:var(--green);animation:poll-pulse 1.8s ease-in-out infinite;}
 .dot.shut{background:var(--red);}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes poll-pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
 .keys{position:absolute;right:64px;bottom:92px;font-size:19px;color:#999;}
 .keys b{color:var(--gray);font-weight:600;}
@@ -103,13 +103,13 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
 .veil{position:absolute;inset:0;background:rgba(255,255,255,.97);display:flex;align-items:center;
       justify-content:center;z-index:20;}
 .veil[hidden]{display:none;}
-.card{text-align:center;max-width:900px;padding:60px;}
-.card h2{font-size:52px;margin:0 0 18px;color:var(--accent);font-weight:700;}
-.card p{font-size:28px;color:var(--gray);margin:0 0 30px;line-height:1.45;}
-.card input{font-size:32px;padding:14px 20px;width:420px;border:2px solid var(--lightgray);
+.veil-card{text-align:center;max-width:900px;padding:60px;}
+.veil-card h2{font-size:52px;margin:0 0 18px;color:var(--accent);font-weight:700;}
+.veil-card p{font-size:28px;color:var(--gray);margin:0 0 30px;line-height:1.45;}
+.veil-card input{font-size:32px;padding:14px 20px;width:420px;border:2px solid var(--lightgray);
             border-radius:8px;text-align:center;}
-.card input:focus{outline:none;border-color:var(--accent);}
-.card button{font-size:28px;padding:15px 40px;margin-left:14px;border:0;border-radius:8px;
+.veil-card input:focus{outline:none;border-color:var(--accent);}
+.veil-card button{font-size:28px;padding:15px 40px;margin-left:14px;border:0;border-radius:8px;
              background:var(--accent);color:#fff;font-weight:600;cursor:pointer;}
 .err{color:var(--red);font-size:24px;margin-top:20px;min-height:30px;}
 .fallback{font-size:22px;color:var(--headergray);margin-top:28px;line-height:1.5;}
@@ -144,14 +144,14 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
       <div class="rule"></div>
       <div class="wm">Your University</div>
       <div class="ctr">Course Name &middot; Term</div><div class="pg"></div>
-      <div class="keys" data-el="keyhints">
+      <div class="keys no-print" data-el="keyhints">
         <b>v</b> reveal &nbsp;·&nbsp; <b>h</b> hide &nbsp;·&nbsp; <b>c</b> close &nbsp;·&nbsp; <b>r</b> reopen
       </div>
     </section>
 
 <!-- Unlock veil. One per deck is enough. -->
-<div class="veil" id="veil">
-      <div class="card">
+<div class="veil no-advance no-print" id="veil">
+      <div class="veil-card">
         <h2 id="veilTitle">Unlock poll control</h2>
         <p id="veilMsg">This deck drives the live poll. Enter the poll server password once —
           this browser remembers it, and it is never stored in the deck file.</p>
@@ -538,6 +538,10 @@ kbd{background:#f0f0f2;border:1px solid var(--lightgray);border-radius:4px;paddi
 
     addEventListener("keydown", e => {
       if (!poll || !byId("veil").hidden) return;
+      // Never act on the poll while text is being edited or typed.
+      if (document.body.classList.contains("editing")) return;
+      const ae = document.activeElement;
+      if (ae && (ae.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(ae.tagName))) return;
       // Several poll slides share this document: only the one on screen acts.
       if (!root.classList.contains("active")) return;
       if (e.key === "v") { e.preventDefault(); act(revealed ? "hide" : "reveal"); }

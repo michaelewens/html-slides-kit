@@ -74,12 +74,18 @@ css = ('<style media="print" data-export-print="1">\n'
        'page-break-after:always;transition:none!important;}\n'
        '.slide:last-child{break-after:auto;page-break-after:auto;}\n'
        '.editbadge,.hint{display:none!important;}\n'
+       # charts only grow on the active slide on screen; draw them all for print
+       '.barfill{height:var(--h)!important;transition:none!important;}\n'
        # screen-only elements (live links, demo buttons): tag them class="no-print"
        '.no-print{display:none!important;}\n'
        + (frag + '\n' if frag else '') +
        '</style>\n')
 if 'data-export-print="1"' not in h:
     h = h.replace("</head>", css + "</head>", 1)
+    # count-up numbers only run on the active slide; show every final value
+    h = h.replace("</body>", "<script>addEventListener('load',()=>setTimeout(()=>"
+                  "document.querySelectorAll('[data-count]').forEach(el=>{clearInterval(el._t);"
+                  "el.textContent=el.dataset.count;}),50));</script>\n</body>", 1)
 open(out, "w", encoding="utf-8").write(h)
 PY
 
